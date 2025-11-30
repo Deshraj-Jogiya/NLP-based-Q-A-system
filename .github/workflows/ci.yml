@@ -38,3 +38,7 @@ jobs:
         run: |
           python eval_qa.py
           pytest test_counts.py -v
+      - name: Compare ranking with and without the member step
+        run: |
+          python member_filter_check.py
+          pytest test_member_filter_check.py -v
