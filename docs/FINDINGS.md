@@ -43,3 +43,23 @@ about Hans were answered wrongly.
 **Skills shown:** regex extraction rules, error analysis on labelled questions.
 
 **Source:** `README.md`, `test_counts.py` (the date and number-word cases); the earlier `eval_results.csv` in commit 79e2417 (22 of 26), the current `eval_results.csv` (25 of 26).
+
+## Does finding the member first matter?
+
+**Test.** `member_filter_check.py` ranks messages for each of the 26 labelled questions two ways, with the same MiniLM embeddings:
+only the named member's messages (what `main.py` does, a median of 10 messages) and all 100 messages with no member step. It records
+where the expected message lands under each.
+
+| Search | Right message first | Right message in the top 3 |
+|---|---|---|
+| Member's messages only | 25 of 26 (96%) | 26 of 26 (100%) |
+| All 100 messages | 23 of 26 (88%) | 24 of 26 (92%) |
+
+**What it shows.** Skipping the member step costs two first-place answers and two top-3 places. The losses are the questions where
+other members wrote similar messages: "What is Armand's new phone number?" drops from 1st to 5th because other members also post
+numbers, and Lorenzo's restaurant request drops from 3rd to 21st. The member step never ranks the right message lower.
+
+**Decision.** The engine keeps finding the member before it ranks. `test_member_filter_check.py` fails if the member step ever ranks
+a labelled message lower than the plain search.
+
+**Source.** `member_filter_check.csv` (rank under each search, per question), `member_filter_check.py`, `eval_set.json`.
